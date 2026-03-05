@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-
-<html class="dark" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>AI Automation Dashboard</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>AI Automation Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
@@ -26,235 +25,532 @@
             },
         }
     </script>
-<style>
+    <style>
         body { font-family: 'Inter', sans-serif; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .modal-open { overflow: hidden; }
+        @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-in { animation: slideIn 0.3s ease-out; }
+        .notification-toast { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 300px; }
+        .toast.success { border-left: 4px solid #10b981; }
+        .toast.error { border-left: 4px solid #ef4444; }
+        .toast.info { border-left: 4px solid #3b82f6; }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  </head>
+</head>
 <body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display min-h-screen flex flex-col">
+
+<!-- Notification Container -->
+<div id="notificationContainer" class="notification-toast"></div>
+
+<!-- Modals Overlay -->
+<div id="modalOverlay" class="hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-300"></div>
+
+<!-- Add Agent Modal -->
+<div id="addAgentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-xl shadow-lg max-w-md w-full animate-slide-in">
+        <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <h2 class="text-lg font-bold">Add New AI Agent</h2>
+            <button onclick="closeModal('addAgentModal')" class="text-slate-400 hover:text-slate-600">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="addAgentForm" class="p-6 space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">Agent Name</label>
+                <input type="text" placeholder="e.g., Email Responder" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Status</label>
+                <select class="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option>Active</option>
+                    <option>Idle</option>
+                    <option>Maintenance</option>
+                </select>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeModal('addAgentModal')" class="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+                <button type="submit" class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600">Add Agent</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Messages Modal -->
+<div id="messagesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-xl shadow-lg max-w-2xl w-full max-h-96 animate-slide-in flex flex-col">
+        <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <h2 class="text-lg font-bold">All Messages</h2>
+            <button onclick="closeModal('messagesModal')" class="text-slate-400 hover:text-slate-600">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div id="messagesContainer" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Messages will be populated here -->
+        </div>
+    </div>
+</div>
+
 <!-- Header -->
 <header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white">
-<span class="material-symbols-outlined">smart_toy</span>
-</div>
-<div>
-<h1 class="text-sm font-bold leading-tight">AI Automation</h1>
-<p class="text-xs text-slate-500 dark:text-slate-400">Enterprise Dashboard</p>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<button class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
-<span class="material-symbols-outlined text-slate-600 dark:text-slate-300">notifications</span>
-</button>
-<div class="w-8 h-8 rounded-full border border-primary/20 bg-cover bg-center" data-alt="User profile avatar rounded" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD-rZ2KjXw_SUaiPulG1xwAUcPGdmQz6i1DV1wN76e6-kvaohMHQLtULRMq0J33gTeN5bB0egVkjV0Li25MIkiOy9TqdQk4S2SzN4_7u8Al88qWcke92553ENl02x9GH4N2vIoCBUzDq2A0aDkQPeKhX2GUHvaCTR_IysmDFYbGsic-48pyqElX4ZZUhbl_nC2CxrifwXItWbGP21rgj06VvTpzyHrq1Gm0oOGvJ7PWcM5kX28HDMA5LyH5UD-WB_ipfqZIu3cH1iE')"></div>
-</div>
-</div>
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white">
+                <span class="material-symbols-outlined">smart_toy</span>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold leading-tight">AI Automation</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Enterprise Dashboard</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleNotifications()" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors relative" title="Notifications">
+                <span class="material-symbols-outlined text-slate-600 dark:text-slate-300">notifications</span>
+                <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            </button>
+            <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors" title="Toggle Dark Mode">
+                <span class="material-symbols-outlined text-slate-600 dark:text-slate-300" id="themeIcon">dark_mode</span>
+            </button>
+            <div class="w-8 h-8 rounded-full border border-primary/20 bg-cover bg-center cursor-pointer hover:opacity-80" onclick="showToast('Profile clicked', 'info')" title="User Profile" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD-rZ2KjXw_SUaiPulG1xwAUcPGdmQz6i1DV1wN76e6-kvaohMHQLtULRMq0J33gTeN5bB0egVkjV0Li25MIkiOy9TqdQk4S2SzN4_7u8Al88qWcke92553ENl02x9GH4N2vIoCBUzDq2A0aDkQPeKhX2GUHvaCTR_IysmDFYbGsic-48pyqElX4ZZUhbl_nC2CxrifwXItWbGP21rgj06VvTpzyHrq1Gm0oOGvJ7PWcM5kX28HDMA5LyH5UD-WB_ipfqZIu3cH1iE')"></div>
+        </div>
+    </div>
 </header>
+
 <!-- Main Content -->
 <main class="flex-1 overflow-y-auto px-4 py-6 space-y-6 pb-24">
-<!-- KPI Cards -->
-<section class="grid grid-cols-2 gap-4">
-<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-<div class="flex items-center justify-between mb-2">
-<span class="material-symbols-outlined text-primary">payments</span>
-<span class="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">+12.5%</span>
-</div>
-<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Revenue</p>
-<p class="text-xl font-bold mt-1">$12,450</p>
-<div class="h-8 mt-2 w-full bg-primary/5 rounded flex items-end gap-0.5 p-1">
-<div class="flex-1 bg-primary/30 h-1/3 rounded-sm"></div>
-<div class="flex-1 bg-primary/40 h-2/3 rounded-sm"></div>
-<div class="flex-1 bg-primary/50 h-1/2 rounded-sm"></div>
-<div class="flex-1 bg-primary/60 h-3/4 rounded-sm"></div>
-<div class="flex-1 bg-primary h-full rounded-sm"></div>
-</div>
-</div>
-<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-<div class="flex items-center justify-between mb-2">
-<span class="material-symbols-outlined text-primary">dynamic_feed</span>
-<span class="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">+5%</span>
-</div>
-<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Active Agents</p>
-<p class="text-xl font-bold mt-1">84</p>
-<div class="flex -space-x-2 mt-3">
-<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-200" data-alt="Active agent icon one" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBw0YOolUYGJtEjNGzVl6-Pmbv9pNUX4uPubXX1n_FezKvb4QlSzhU56f3qTE7PHI_nWhjHYm6uZ_zb5GZDj9d6e8_uBfA3v8cn7HmChWVFUuSRH4nOEB3V9fzX0-on71pJV9DfzKr1wySX6aogtDmsnqX0soZGjBl3OlpQZ54tnHMC_RvmmuVDTqM5kH95EP5wp2fsr8acBQen1-sWvwVRRoq_rsN7CiYJMlNQN1Y6pRyXVPDtXjG_jYx7V1qtsxXx14WJqQEE_Uo')"></div>
-<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-300" data-alt="Active agent icon two" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDif2auvYhQSG37N4RH3H9zklwR9_l-e7zTU1iXIwuYYRWPeR3ZD11obfdF-oVF-3_gkAbqGJ6Etv9nbTqimFeqP_rNrCyEq0JNWpaTqboEPcRBRby1IKyC4RDSEsYL1w3kLoO15UtEuJGiATyaAsZNcsboR5OaJSRDSkRIZLTKmimi9oojk6T93JBler3_8cH5uFYFNJH1O1opfxOGX3u2NoI0Ji6372xYowP6xuEMTCjTMko85dmANZFQe2EeEnwwOOUtEZqW0rI')"></div>
-<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-400" data-alt="Active agent icon three" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC_jLjjRFM7MFAbKuWGnJpx2jpCJ2fZyYA5wSLl8l1DkVaskojBlnrWrjqnj5pmoaKXAgIm0Kf5Fi4M2ehQFgBKTv9rzHeflGkKYEXXqt-QiCbtl28BJEQVQyKQZ3c-4iZK1xO1NxN1B7dgpX0WLM-YmpfXHidcECQ0b9DHLvRrRdJE_T0ZNXLlJdEu6WMZYUBZNTgwu76JS0YDwANfN0hjSQFt988vwpUrSJllWbw0yb4Tt5F6gYOHnEWeueWqIgZ4nOeeePD8MP8')"></div>
-<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-primary flex items-center justify-center text-[8px] font-bold text-white">+79</div>
-</div>
-</div>
-</section>
-<!-- Revenue Metrics Bar Chart -->
-<section>
-<div class="flex items-center justify-between mb-3">
-<h3 class="text-base font-bold">Revenue Metrics</h3>
-<button class="text-xs text-primary font-semibold flex items-center">Weekly <span class="material-symbols-outlined text-sm">expand_more</span></button>
-</div>
-<div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
-<div class="flex items-end justify-between h-32 gap-2">
-<div class="flex-1 flex flex-col items-center gap-2">
-<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
-<div class="absolute bottom-0 w-full bg-primary/40 h-3/4"></div>
-</div>
-<span class="text-[10px] text-slate-400">Mon</span>
-</div>
-<div class="flex-1 flex flex-col items-center gap-2">
-<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
-<div class="absolute bottom-0 w-full bg-primary/40 h-2/3"></div>
-</div>
-<span class="text-[10px] text-slate-400">Tue</span>
-</div>
-<div class="flex-1 flex flex-col items-center gap-2">
-<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
-<div class="absolute bottom-0 w-full bg-primary/40 h-full"></div>
-</div>
-<span class="text-[10px] text-slate-400">Wed</span>
-</div>
-<div class="flex-1 flex flex-col items-center gap-2">
-<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
-<div class="absolute bottom-0 w-full bg-primary h-5/6"></div>
-</div>
-<span class="text-[10px] text-slate-400 font-bold text-primary">Thu</span>
-</div>
-<div class="flex-1 flex flex-col items-center gap-2">
-<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
-<div class="absolute bottom-0 w-full bg-primary/40 h-4/5"></div>
-</div>
-<span class="text-[10px] text-slate-400">Fri</span>
-</div>
-<div class="flex-1 flex flex-col items-center gap-2">
-<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
-<div class="absolute bottom-0 w-full bg-primary/40 h-1/2"></div>
-</div>
-<span class="text-[10px] text-slate-400">Sat</span>
-</div>
-</div>
-</div>
-</section>
-<!-- Customer Messages -->
-<section>
-<div class="flex items-center justify-between mb-3">
-<h3 class="text-base font-bold">Customer Messages</h3>
-<span class="text-xs text-slate-500 font-medium">12 New</span>
-</div>
-<div class="space-y-3">
-<!-- Message Item -->
-<div class="flex items-center gap-4 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-<div class="w-12 h-12 rounded-full flex-shrink-0 bg-cover bg-center" data-alt="Customer avatar profile image" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBFuzVqkn8Wie7kyB3RcwCS4FyITxoW_L02tXm9N1EJx2Faa_d593M2L0a4gsHsoM4frwSdHXjbxTqQsG_9g-kCUIavdXfwha5uAwPzN6hvC-_HlIy-3BXz5rvtiEXqNFO435wRjcfCTBhgPIXXeJUH25sS2UwCo1cv2MxaYk9p8gCCGII39gMlufRzuP_prtWT54xQGwo71KNVIFXlg8sV_MAkeeRsXWspnMtzxQeUpzWHk6A9HNxZAVVxPrJGl7vh--ElKtRkZGw')"></div>
-<div class="flex-1 min-w-0">
-<div class="flex justify-between items-start">
-<h4 class="text-sm font-semibold truncate">Support Request #1024</h4>
-<span class="text-[10px] text-slate-400">2m ago</span>
-</div>
-<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Where is my order tracking number?</p>
-<div class="flex gap-2 mt-2">
-<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 uppercase tracking-wide">Positive</span>
-<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase tracking-wide">AI Handled</span>
-</div>
-</div>
-</div>
-<!-- Message Item -->
-<div class="flex items-center gap-4 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-<div class="w-12 h-12 rounded-full flex-shrink-0 bg-cover bg-center" data-alt="Customer avatar profile image" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBUT--WcpvDuxGwZbe7UAwNL6GHnqXtw_R1R1VCp-ecGmtorKzXEWLHF4q9i0je_LnoIXuTTO5JqwJPW8t1fYuYrhkqJSY_78J3PdK6NiuWCSTGoAZ14iBbGsRt3vUxyx6bRhjFwWeDwU6GO1P_tDZWh8wYcTD7OHzu9UG29Pzhhvcc9k3N6AYXs87PYM7oc7WthYwgYMmFcmBvD5AwDFvXOO6ubXH03UejK-Y2LzNtsyn8BrpJRmrWzJbkK-zKAmroX4O9ouFLOGI')"></div>
-<div class="flex-1 min-w-0">
-<div class="flex justify-between items-start">
-<h4 class="text-sm font-semibold truncate">Urgent: Login Issue</h4>
-<span class="text-[10px] text-slate-400">14m ago</span>
-</div>
-<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">I cannot access my pro account dashboard...</p>
-<div class="flex gap-2 mt-2">
-<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 uppercase tracking-wide">Urgent</span>
-<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 uppercase tracking-wide">Human Required</span>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Task Automation -->
-<section>
-<div class="flex items-center justify-between mb-3">
-<h3 class="text-base font-bold">AI Agents Status</h3>
-<button class="p-1 rounded-lg bg-primary/10 text-primary">
-<span class="material-symbols-outlined text-sm">add</span>
-</button>
-</div>
-<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
-<div class="p-4 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-500">
-<span class="material-symbols-outlined text-lg">mail</span>
-</div>
-<div>
-<p class="text-sm font-medium">Email Responder</p>
-<p class="text-[10px] text-slate-400">v2.4.0 • Active</p>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-<span class="text-xs text-slate-500">Processing</span>
-</div>
-</div>
-<div class="p-4 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500">
-<span class="material-symbols-outlined text-lg">analytics</span>
-</div>
-<div>
-<p class="text-sm font-medium">Insight Generator</p>
-<p class="text-[10px] text-slate-400">v1.1.2 • Idle</p>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<span class="flex h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-700"></span>
-<span class="text-xs text-slate-500">Idle</span>
-</div>
-</div>
-<div class="p-4 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-500">
-<span class="material-symbols-outlined text-lg">shield</span>
-</div>
-<div>
-<p class="text-sm font-medium">Fraud Detection</p>
-<p class="text-[10px] text-slate-400">v4.0.1 • Active</p>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-<span class="text-xs text-slate-500">Scanning</span>
-</div>
-</div>
-</div>
-</section>
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="showToast('Total Revenue: $12,450 - Up 12.5%', 'success')">
+            <div class="flex items-center justify-between mb-2">
+                <span class="material-symbols-outlined text-primary">payments</span>
+                <span class="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">+12.5%</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Revenue</p>
+            <p class="text-xl font-bold mt-1">$12,450</p>
+            <div class="h-8 mt-2 w-full bg-primary/5 rounded flex items-end gap-0.5 p-1">
+                <div class="flex-1 bg-primary/30 h-1/3 rounded-sm"></div>
+                <div class="flex-1 bg-primary/40 h-2/3 rounded-sm"></div>
+                <div class="flex-1 bg-primary/50 h-1/2 rounded-sm"></div>
+                <div class="flex-1 bg-primary/60 h-3/4 rounded-sm"></div>
+                <div class="flex-1 bg-primary h-full rounded-sm"></div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="showToast('Active Agents: 84 - Up 5%', 'success')">
+            <div class="flex items-center justify-between mb-2">
+                <span class="material-symbols-outlined text-primary">dynamic_feed</span>
+                <span class="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">+5%</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Active Agents</p>
+            <p class="text-xl font-bold mt-1">84</p>
+            <div class="flex -space-x-2 mt-3">
+                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-200"></div>
+                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-300"></div>
+                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-400"></div>
+                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-primary flex items-center justify-center text-[8px] font-bold text-white">+79</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Revenue Metrics Bar Chart -->
+    <section>
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold">Revenue Metrics</h3>
+            <button onclick="togglePeriod()" class="text-xs text-primary font-semibold flex items-center hover:bg-primary/10 px-3 py-1 rounded-lg transition" id="periodBtn">
+                Weekly <span class="material-symbols-outlined text-sm">expand_more</span>
+            </button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div class="flex items-end justify-between h-32 gap-2">
+                <div class="flex-1 flex flex-col items-center gap-2 cursor-pointer group">
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden group-hover:opacity-80 transition">
+                        <div class="absolute bottom-0 w-full bg-primary/40 h-3/4"></div>
+                    </div>
+                    <span class="text-[10px] text-slate-400">Mon</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 cursor-pointer group">
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden group-hover:opacity-80 transition">
+                        <div class="absolute bottom-0 w-full bg-primary/40 h-2/3"></div>
+                    </div>
+                    <span class="text-[10px] text-slate-400">Tue</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 cursor-pointer group">
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden group-hover:opacity-80 transition">
+                        <div class="absolute bottom-0 w-full bg-primary/40 h-full"></div>
+                    </div>
+                    <span class="text-[10px] text-slate-400">Wed</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 cursor-pointer group">
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden group-hover:opacity-80 transition">
+                        <div class="absolute bottom-0 w-full bg-primary h-5/6"></div>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-bold text-primary">Thu</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 cursor-pointer group">
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden group-hover:opacity-80 transition">
+                        <div class="absolute bottom-0 w-full bg-primary/40 h-4/5"></div>
+                    </div>
+                    <span class="text-[10px] text-slate-400">Fri</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 cursor-pointer group">
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden group-hover:opacity-80 transition">
+                        <div class="absolute bottom-0 w-full bg-primary/40 h-1/2"></div>
+                    </div>
+                    <span class="text-[10px] text-slate-400">Sat</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Customer Messages -->
+    <section>
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold">Customer Messages</h3>
+            <button onclick="openModal('messagesModal')" class="text-xs text-primary font-semibold hover:bg-primary/10 px-3 py-1 rounded-lg transition">View All (12)</button>
+        </div>
+        <div class="space-y-3">
+            <!-- Message Item 1 -->
+            <div class="flex items-center gap-4 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/30 transition cursor-pointer" onclick="showToast('Message opened', 'info')">
+                <div class="w-12 h-12 rounded-full flex-shrink-0 bg-cover bg-center"></div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-sm font-semibold truncate">Support Request #1024</h4>
+                        <span class="text-[10px] text-slate-400">2m ago</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Where is my order tracking number?</p>
+                    <div class="flex gap-2 mt-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 uppercase tracking-wide">Positive</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase tracking-wide">AI Handled</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Message Item 2 -->
+            <div class="flex items-center gap-4 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/30 transition cursor-pointer" onclick="showToast('Urgent message opened', 'info')">
+                <div class="w-12 h-12 rounded-full flex-shrink-0 bg-cover bg-center"></div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-sm font-semibold truncate">Urgent: Login Issue</h4>
+                        <span class="text-[10px] text-slate-400">14m ago</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">I cannot access my pro account dashboard...</p>
+                    <div class="flex gap-2 mt-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 uppercase tracking-wide">Urgent</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 uppercase tracking-wide">Human Required</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Agents Status -->
+    <section>
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold">AI Agents Status</h3>
+            <button onclick="openModal('addAgentModal')" class="p-1 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition" title="Add New Agent">
+                <span class="material-symbols-outlined text-sm">add</span>
+            </button>
+        </div>
+        <div id="agentsContainer" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+            <!-- Agent Items -->
+            <div class="p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition cursor-pointer" onclick="toggleAgentStatus(0)">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-500">
+                        <span class="material-symbols-outlined text-lg">mail</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium">Email Responder</p>
+                        <p class="text-[10px] text-slate-400">v2.4.0 • Active</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs text-slate-500">Processing</span>
+                </div>
+            </div>
+            <div class="p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition cursor-pointer" onclick="toggleAgentStatus(1)">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500">
+                        <span class="material-symbols-outlined text-lg">analytics</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium">Insight Generator</p>
+                        <p class="text-[10px] text-slate-400">v1.1.2 • Idle</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                    <span class="text-xs text-slate-500">Idle</span>
+                </div>
+            </div>
+            <div class="p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition cursor-pointer" onclick="toggleAgentStatus(2)">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-500">
+                        <span class="material-symbols-outlined text-lg">shield</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium">Fraud Detection</p>
+                        <p class="text-[10px] text-slate-400">v4.0.1 • Active</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs text-slate-500">Scanning</span>
+                </div>
+            </div>
+        </div>
+    </section>
 </main>
+
 <!-- Bottom Navigation Bar -->
 <nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-6 pt-3 pb-6 flex justify-between items-center z-50">
-<a class="flex flex-col items-center gap-1 text-primary" href="#">
-<span class="material-symbols-outlined fill-[1]">dashboard</span>
-<span class="text-[10px] font-bold">Home</span>
-</a>
-<a class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
-<span class="material-symbols-outlined">chat_bubble</span>
-<span class="text-[10px] font-medium">Messages</span>
-</a>
-<a class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
-<span class="material-symbols-outlined">smart_toy</span>
-<span class="text-[10px] font-medium">Agents</span>
-</a>
-<a class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
-<span class="material-symbols-outlined">bar_chart</span>
-<span class="text-[10px] font-medium">Analytics</span>
-</a>
-<a class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
-<span class="material-symbols-outlined">settings</span>
-<span class="text-[10px] font-medium">Settings</span>
-</a>
+    <a onclick="navigateTo('home')" class="flex flex-col items-center gap-1 text-primary cursor-pointer nav-item" data-nav="home">
+        <span class="material-symbols-outlined fill-[1]">dashboard</span>
+        <span class="text-[10px] font-bold">Home</span>
+    </a>
+    <a onclick="navigateTo('messages')" class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 cursor-pointer nav-item hover:text-primary transition" data-nav="messages">
+        <span class="material-symbols-outlined">chat_bubble</span>
+        <span class="text-[10px] font-medium">Messages</span>
+    </a>
+    <a onclick="navigateTo('agents')" class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 cursor-pointer nav-item hover:text-primary transition" data-nav="agents">
+        <span class="material-symbols-outlined">smart_toy</span>
+        <span class="text-[10px] font-medium">Agents</span>
+    </a>
+    <a onclick="navigateTo('analytics')" class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 cursor-pointer nav-item hover:text-primary transition" data-nav="analytics">
+        <span class="material-symbols-outlined">bar_chart</span>
+        <span class="text-[10px] font-medium">Analytics</span>
+    </a>
+    <a onclick="navigateTo('settings')" class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 cursor-pointer nav-item hover:text-primary transition" data-nav="settings">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="text-[10px] font-medium">Settings</span>
+    </a>
 </nav>
-</body></html>
+
+<script>
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeDarkMode();
+        populateMessages();
+        setupEventListeners();
+        runTests();
+    });
+
+    // Dark Mode Toggle
+    function toggleDarkMode() {
+        const html = document.documentElement;
+        html.classList.toggle('dark');
+        localStorage.setItem('darkMode', html.classList.contains('dark'));
+        updateThemeIcon();
+        showToast('Theme changed', 'info');
+    }
+
+    function initializeDarkMode() {
+        const isDark = localStorage.getItem('darkMode') !== 'false';
+        if (isDark) {
+            document.documentElement.classList.add('dark');
+        }
+        updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+        const icon = document.getElementById('themeIcon');
+        const isDark = document.documentElement.classList.contains('dark');
+        icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    // Modal Management
+    function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        const overlay = document.getElementById('modalOverlay');
+        if (modal && overlay) {
+            modal.classList.remove('hidden');
+            overlay.classList.remove('hidden');
+            document.body.classList.add('modal-open');
+        }
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        const overlay = document.getElementById('modalOverlay');
+        if (modal && overlay) {
+            modal.classList.add('hidden');
+            overlay.classList.add('hidden');
+            document.body.classList.remove('modal-open');
+        }
+    }
+
+    // Overlay click closes modal
+    document.getElementById('modalOverlay')?.addEventListener('click', function() {
+        document.querySelectorAll('[id$="Modal"]').forEach(m => m.classList.add('hidden'));
+        this.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+    });
+
+    // Toast Notifications
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type} animate-slide-in`;
+        toast.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-lg">${getToastIcon(type)}</span>
+                <div class="flex-1">${message}</div>
+                <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-slate-600">
+                    <span class="material-symbols-outlined text-sm">close</span>
+                </button>
+            </div>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+
+    function getToastIcon(type) {
+        const icons = { success: 'check_circle', error: 'error', info: 'info' };
+        return icons[type] || 'info';
+    }
+
+    // Notifications Button
+    function toggleNotifications() {
+        showToast('You have 3 new notifications', 'info');
+    }
+
+    // Messages Management
+    function populateMessages() {
+        const container = document.getElementById('messagesContainer');
+        if (!container) return;
+        
+        const messages = [
+            { title: 'Support Request #1024', message: 'Where is my order tracking number?', time: '2m ago', status: 'AI Handled' },
+            { title: 'Urgent: Login Issue', message: 'I cannot access my pro account dashboard...', time: '14m ago', status: 'Human Required' },
+            { title: 'Feature Request', message: 'Can you add dark mode to the app?', time: '1h ago', status: 'Pending' },
+            { title: 'Bug Report', message: 'Dashboard not loading on mobile', time: '3h ago', status: 'In Progress' }
+        ];
+
+        container.innerHTML = messages.map(msg => `
+            <div class="p-3 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h4 class="font-semibold text-sm">${msg.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1">${msg.message}</p>
+                    </div>
+                    <span class="text-[10px] text-slate-400">${msg.time}</span>
+                </div>
+                <div class="mt-2">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">${msg.status}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Navigation
+    function navigateTo(page) {
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('text-primary');
+            item.classList.add('text-slate-400', 'dark:text-slate-500');
+        });
+        
+        const activeItem = document.querySelector(`[data-nav="${page}"]`);
+        if (activeItem) {
+            activeItem.classList.remove('text-slate-400', 'dark:text-slate-500');
+            activeItem.classList.add('text-primary');
+        }
+        
+        showToast(`Navigating to ${page}`, 'info');
+    }
+
+    // Revenue Period Toggle
+    function togglePeriod() {
+        const btn = document.getElementById('periodBtn');
+        const isWeekly = btn.textContent.includes('Weekly');
+        btn.innerHTML = isWeekly ? 'Monthly <span class="material-symbols-outlined text-sm">expand_more</span>' : 'Weekly <span class="material-symbols-outlined text-sm">expand_more</span>';
+        showToast(`Switched to ${isWeekly ? 'Monthly' : 'Weekly'} view`, 'info');
+    }
+
+    // Agent Status Toggle
+    function toggleAgentStatus(index) {
+        showToast(`Agent status updated`, 'success');
+    }
+
+    // Add Agent Form
+    document.getElementById('addAgentForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const inputs = this.querySelectorAll('input, select');
+        const agentName = inputs[0].value || 'Unknown Agent';
+        
+        showToast(`New agent "${agentName}" added successfully`, 'success');
+        this.reset();
+        closeModal('addAgentModal');
+    });
+
+    // Event Listeners Setup
+    function setupEventListeners() {
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('[id$="Modal"]').forEach(m => m.classList.add('hidden'));
+                document.getElementById('modalOverlay').classList.add('hidden');
+            }
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                toggleDarkMode();
+            }
+        });
+    }
+
+    // Testing Functions
+    function runTests() {
+        console.log('🧪 Running Dashboard Tests...');
+        
+        // Test 1: Dark Mode
+        testDarkMode();
+        
+        // Test 2: Modal Operations
+        testModals();
+        
+        // Test 3: Notifications
+        testNotifications();
+        
+        // Test 4: Navigation
+        testNavigation();
+        
+        // Test 5: Forms
+        testForms();
+        
+        console.log('✅ All tests completed!');
+    }
+
+    function testDarkMode() {
+        const initialState = document.documentElement.classList.contains('dark');
+        toggleDarkMode();
+        const newState = document.documentElement.classList.contains('dark');
+        console.log('✓ Dark Mode Test:', initialState !== newState ? 'PASSED' : 'FAILED');
+        toggleDarkMode(); // Reset
+    }
+
+    function testModals() {
+        openModal('addAgentModal');
+        const isOpen = !document.getElementById('addAgentModal').classList.contains('hidden');
+        closeModal('addAgentModal');
+        const isClosed = document.getElementById('addAgentModal').classList.contains('hidden');
+        console.log('✓ Modal Operations Test:', isOpen && isClosed ? 'PASSED' : 'FAILED');
+    }
+
+    function testNotifications() {
+        showToast('Test notification', 'success');
+        const toastExists = document.querySelector('.toast') !== null;
+        console.log('✓ Notifications Test:', toastExists ? 'PASSED' : 'FAILED');
+    }
+
+    function testNavigation() {
+        navigateTo('messages');
+        const activeNav = document.querySelector('[data-nav="messages"].text-primary') !== null;
+        console.log('✓ Navigation Test:', activeNav ? 'PASSED' : 'FAILED');
+    }
+
+    function testForms() {
+        const form = document.getElementById('addAgentForm');
+        const inputs = form.querySelectorAll('input, select');
+        console.log('✓ Form Elements Test:', inputs.length >= 2 ? 'PASSED' : 'FAILED');
+    }
+</script>
+
+</body>
+</html>
