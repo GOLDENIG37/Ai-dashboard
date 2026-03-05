@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Automation Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display min-h-screen flex flex-col">
+<!-- Header -->
+<header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined">smart_toy</span>
+</div>
+<div>
+<h1 class="text-sm font-bold leading-tight">AI Automation</h1>
+<p class="text-xs text-slate-500 dark:text-slate-400">Enterprise Dashboard</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined text-slate-600 dark:text-slate-300">notifications</span>
+</button>
+<div class="w-8 h-8 rounded-full border border-primary/20 bg-cover bg-center" data-alt="User profile avatar rounded" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD-rZ2KjXw_SUaiPulG1xwAUcPGdmQz6i1DV1wN76e6-kvaohMHQLtULRMq0J33gTeN5bB0egVkjV0Li25MIkiOy9TqdQk4S2SzN4_7u8Al88qWcke92553ENl02x9GH4N2vIoCBUzDq2A0aDkQPeKhX2GUHvaCTR_IysmDFYbGsic-48pyqElX4ZZUhbl_nC2CxrifwXItWbGP21rgj06VvTpzyHrq1Gm0oOGvJ7PWcM5kX28HDMA5LyH5UD-WB_ipfqZIu3cH1iE')"></div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto px-4 py-6 space-y-6 pb-24">
+<!-- KPI Cards -->
+<section class="grid grid-cols-2 gap-4">
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="flex items-center justify-between mb-2">
+<span class="material-symbols-outlined text-primary">payments</span>
+<span class="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">+12.5%</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Revenue</p>
+<p class="text-xl font-bold mt-1">$12,450</p>
+<div class="h-8 mt-2 w-full bg-primary/5 rounded flex items-end gap-0.5 p-1">
+<div class="flex-1 bg-primary/30 h-1/3 rounded-sm"></div>
+<div class="flex-1 bg-primary/40 h-2/3 rounded-sm"></div>
+<div class="flex-1 bg-primary/50 h-1/2 rounded-sm"></div>
+<div class="flex-1 bg-primary/60 h-3/4 rounded-sm"></div>
+<div class="flex-1 bg-primary h-full rounded-sm"></div>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="flex items-center justify-between mb-2">
+<span class="material-symbols-outlined text-primary">dynamic_feed</span>
+<span class="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">+5%</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Active Agents</p>
+<p class="text-xl font-bold mt-1">84</p>
+<div class="flex -space-x-2 mt-3">
+<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-200" data-alt="Active agent icon one" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBw0YOolUYGJtEjNGzVl6-Pmbv9pNUX4uPubXX1n_FezKvb4QlSzhU56f3qTE7PHI_nWhjHYm6uZ_zb5GZDj9d6e8_uBfA3v8cn7HmChWVFUuSRH4nOEB3V9fzX0-on71pJV9DfzKr1wySX6aogtDmsnqX0soZGjBl3OlpQZ54tnHMC_RvmmuVDTqM5kH95EP5wp2fsr8acBQen1-sWvwVRRoq_rsN7CiYJMlNQN1Y6pRyXVPDtXjG_jYx7V1qtsxXx14WJqQEE_Uo')"></div>
+<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-300" data-alt="Active agent icon two" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDif2auvYhQSG37N4RH3H9zklwR9_l-e7zTU1iXIwuYYRWPeR3ZD11obfdF-oVF-3_gkAbqGJ6Etv9nbTqimFeqP_rNrCyEq0JNWpaTqboEPcRBRby1IKyC4RDSEsYL1w3kLoO15UtEuJGiATyaAsZNcsboR5OaJSRDSkRIZLTKmimi9oojk6T93JBler3_8cH5uFYFNJH1O1opfxOGX3u2NoI0Ji6372xYowP6xuEMTCjTMko85dmANZFQe2EeEnwwOOUtEZqW0rI')"></div>
+<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-400" data-alt="Active agent icon three" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC_jLjjRFM7MFAbKuWGnJpx2jpCJ2fZyYA5wSLl8l1DkVaskojBlnrWrjqnj5pmoaKXAgIm0Kf5Fi4M2ehQFgBKTv9rzHeflGkKYEXXqt-QiCbtl28BJEQVQyKQZ3c-4iZK1xO1NxN1B7dgpX0WLM-YmpfXHidcECQ0b9DHLvRrRdJE_T0ZNXLlJdEu6WMZYUBZNTgwu76JS0YDwANfN0hjSQFt988vwpUrSJllWbw0yb4Tt5F6gYOHnEWeueWqIgZ4nOeeePD8MP8')"></div>
+<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-primary flex items-center justify-center text-[8px] font-bold text-white">+79</div>
+</div>
+</div>
+</section>
+<!-- Revenue Metrics Bar Chart -->
+<section>
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-base font-bold">Revenue Metrics</h3>
+<button class="text-xs text-primary font-semibold flex items-center">Weekly <span class="material-symbols-outlined text-sm">expand_more</span></button>
+</div>
+<div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-end justify-between h-32 gap-2">
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
+<div class="absolute bottom-0 w-full bg-primary/40 h-3/4"></div>
+</div>
+<span class="text-[10px] text-slate-400">Mon</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
+<div class="absolute bottom-0 w-full bg-primary/40 h-2/3"></div>
+</div>
+<span class="text-[10px] text-slate-400">Tue</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
+<div class="absolute bottom-0 w-full bg-primary/40 h-full"></div>
+</div>
+<span class="text-[10px] text-slate-400">Wed</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
+<div class="absolute bottom-0 w-full bg-primary h-5/6"></div>
+</div>
+<span class="text-[10px] text-slate-400 font-bold text-primary">Thu</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
+<div class="absolute bottom-0 w-full bg-primary/40 h-4/5"></div>
+</div>
+<span class="text-[10px] text-slate-400">Fri</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg h-24 relative overflow-hidden">
+<div class="absolute bottom-0 w-full bg-primary/40 h-1/2"></div>
+</div>
+<span class="text-[10px] text-slate-400">Sat</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Customer Messages -->
+<section>
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-base font-bold">Customer Messages</h3>
+<span class="text-xs text-slate-500 font-medium">12 New</span>
+</div>
+<div class="space-y-3">
+<!-- Message Item -->
+<div class="flex items-center gap-4 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="w-12 h-12 rounded-full flex-shrink-0 bg-cover bg-center" data-alt="Customer avatar profile image" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBFuzVqkn8Wie7kyB3RcwCS4FyITxoW_L02tXm9N1EJx2Faa_d593M2L0a4gsHsoM4frwSdHXjbxTqQsG_9g-kCUIavdXfwha5uAwPzN6hvC-_HlIy-3BXz5rvtiEXqNFO435wRjcfCTBhgPIXXeJUH25sS2UwCo1cv2MxaYk9p8gCCGII39gMlufRzuP_prtWT54xQGwo71KNVIFXlg8sV_MAkeeRsXWspnMtzxQeUpzWHk6A9HNxZAVVxPrJGl7vh--ElKtRkZGw')"></div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-start">
+<h4 class="text-sm font-semibold truncate">Support Request #1024</h4>
+<span class="text-[10px] text-slate-400">2m ago</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Where is my order tracking number?</p>
+<div class="flex gap-2 mt-2">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 uppercase tracking-wide">Positive</span>
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase tracking-wide">AI Handled</span>
+</div>
+</div>
+</div>
+<!-- Message Item -->
+<div class="flex items-center gap-4 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="w-12 h-12 rounded-full flex-shrink-0 bg-cover bg-center" data-alt="Customer avatar profile image" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBUT--WcpvDuxGwZbe7UAwNL6GHnqXtw_R1R1VCp-ecGmtorKzXEWLHF4q9i0je_LnoIXuTTO5JqwJPW8t1fYuYrhkqJSY_78J3PdK6NiuWCSTGoAZ14iBbGsRt3vUxyx6bRhjFwWeDwU6GO1P_tDZWh8wYcTD7OHzu9UG29Pzhhvcc9k3N6AYXs87PYM7oc7WthYwgYMmFcmBvD5AwDFvXOO6ubXH03UejK-Y2LzNtsyn8BrpJRmrWzJbkK-zKAmroX4O9ouFLOGI')"></div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-start">
+<h4 class="text-sm font-semibold truncate">Urgent: Login Issue</h4>
+<span class="text-[10px] text-slate-400">14m ago</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">I cannot access my pro account dashboard...</p>
+<div class="flex gap-2 mt-2">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 uppercase tracking-wide">Urgent</span>
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 uppercase tracking-wide">Human Required</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Task Automation -->
+<section>
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-base font-bold">AI Agents Status</h3>
+<button class="p-1 rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined text-sm">add</span>
+</button>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-500">
+<span class="material-symbols-outlined text-lg">mail</span>
+</div>
+<div>
+<p class="text-sm font-medium">Email Responder</p>
+<p class="text-[10px] text-slate-400">v2.4.0 • Active</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="text-xs text-slate-500">Processing</span>
+</div>
+</div>
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500">
+<span class="material-symbols-outlined text-lg">analytics</span>
+</div>
+<div>
+<p class="text-sm font-medium">Insight Generator</p>
+<p class="text-[10px] text-slate-400">v1.1.2 • Idle</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="flex h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+<span class="text-xs text-slate-500">Idle</span>
+</div>
+</div>
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-500">
+<span class="material-symbols-outlined text-lg">shield</span>
+</div>
+<div>
+<p class="text-sm font-medium">Fraud Detection</p>
+<p class="text-[10px] text-slate-400">v4.0.1 • Active</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="text-xs text-slate-500">Scanning</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-6 pt-3 pb-6 flex justify-between items-center z-50">
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined fill-[1]">dashboard</span>
+<span class="text-[10px] font-bold">Home</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span class="text-[10px] font-medium">Messages</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">smart_toy</span>
+<span class="text-[10px] font-medium">Agents</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span class="text-[10px] font-medium">Analytics</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-medium">Settings</span>
+</a>
+</nav>
+</body></html>
